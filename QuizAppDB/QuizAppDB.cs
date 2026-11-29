@@ -1,5 +1,5 @@
-﻿using System.Diagnostics.Contracts;
-using QuizAppLogic;
+﻿using QuizAppLogic;
+using Microsoft.Data.Sqlite;
 
 namespace QuizAppDB;
 

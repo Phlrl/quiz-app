@@ -7,7 +7,7 @@ namespace QuizAppLogic
 
         public Ergebnis(int richtiganzahl, int falschanzahl)
         {
-            AnzahlDerFalschenAntworten = richtiganzahl;
+            AnzahlDerRichtigenAntworten = richtiganzahl;
             AnzahlDerFalschenAntworten = falschanzahl;
         }
 
