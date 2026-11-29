@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\QuizAppLogic\QuizAppLogic.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+    <None Update="sql\Quizappsql.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <PropertyGroup>

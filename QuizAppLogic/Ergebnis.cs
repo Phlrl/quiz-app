@@ -10,6 +10,5 @@ namespace QuizAppLogic
             AnzahlDerRichtigenAntworten = richtiganzahl;
             AnzahlDerFalschenAntworten = falschanzahl;
         }
-
     }
 }
