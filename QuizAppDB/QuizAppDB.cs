@@ -1,17 +1,27 @@
 ﻿using QuizAppLogic;
 using Microsoft.Data.Sqlite;
 using SQLitePCL;
+using System.Runtime.InteropServices;
+using System.Reflection.Metadata.Ecma335;
 
 namespace QuizAppDB;
 
 public class QuizAppDB
 {
+
+    private SqliteConnection connection = null;
+    
     public SqliteConnection CreateConnection()
     {
-        string dbFilePath = Path.Combine(AppContext.BaseDirectory, "sql", "quiz.db");
-        SqliteConnection ConnectionToQuizDB = new SqliteConnection("Data Source="+ dbFilePath);
-        ConnectionToQuizDB.Open();
-        return ConnectionToQuizDB;
+        if(connection == null)
+        {
+            string dbFilePath = "C:\\Users\\phili\\source\\repos\\quiz-app\\QuizAppDB\\sql\\quiz-app.db"; //vorablösung für Database erzeugung und connetion 
+            SqliteConnection ConnectionToQuizDB = new SqliteConnection("Data Source="+ dbFilePath);
+            connection = ConnectionToQuizDB;
+            ConnectionToQuizDB.Open();
+            OpenConnectionToQuizDB(connection);
+        }
+        return connection;
     }
 
     public void OpenConnectionToQuizDB(SqliteConnection con)
@@ -27,21 +37,30 @@ public class QuizAppDB
     {
         List<Thema> Themen = new List<Thema>();
 
-        using (SqliteConnection con = CreateConnection())
+        SqliteConnection con = CreateConnection();
+
+        string selectIDAndThemaname= "Select ID, Themaname from Thema";
+
+        using (SqliteCommand sqlcmd= new SqliteCommand (selectIDAndThemaname, con))
         {
-            string getAllThemenAndProperties = "Select * from Thema";
-
-            SqliteCommand StatementUndCon = new SqliteCommand(getAllThemenAndProperties, con);
-
-            SqliteDataReader reader = StatementUndCon.ExecuteReader();
-
+            using var reader = sqlcmd.ExecuteReader();
             while (reader.Read())
             {
-                
+                Int64 id = reader.GetInt64(0);
+                string themaName = reader.GetString(1); 
+
+                Thema t = new Thema(id ,themaName, new List<Frage>());
+                Themen.Add(t);
+
             }
         }
 
+        foreach (var thema in Themen)
+        {
+            //select * from fragen f join antwort a on fragen
+        }
         return Themen;
+        //select alle frage die dem thema zugeordnet sind 
         //Thema wird geholt sammt fragen und antworten
     }
 
