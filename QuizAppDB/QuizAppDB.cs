@@ -1,6 +1,6 @@
 ﻿using QuizAppLogic;
 using Microsoft.Data.Sqlite;
-using System.Runtime.InteropServices;
+using SQLitePCL;
 
 namespace QuizAppDB;
 
@@ -16,16 +16,32 @@ public class QuizAppDB
 
     public void OpenConnectionToQuizDB(SqliteConnection con)
     {
-            string sqlFilePath = Path.Combine(AppContext.BaseDirectory, "sql", "Quizappsql.sql"); // verbindet C:\Users\phili\source\repos\quiz-app\QuizAppDB+\sql+\Quizappsql.sql 
-            string sql = File.ReadAllText(sqlFilePath); //file quizappsql wird gelesen in einem string
+        string sqlFilePath = Path.Combine(AppContext.BaseDirectory, "sql", "Quizappsql.sql"); // verbindet C:\Users\phili\source\repos\quiz-app\QuizAppDB+\sql+\Quizappsql.sql 
+        string sql = File.ReadAllText(sqlFilePath); //file quizappsql wird gelesen in einem string
 
-            using SqliteCommand command = new SqliteCommand(sql, con); //inhalt und connection werden ausgeführt 
-            command.ExecuteNonQuery();
+        using SqliteCommand command = new SqliteCommand(sql, con); //inhalt und connection werden ausgeführt 
+        command.ExecuteNonQuery();
     }
 
     public List<Thema>GetThemen()
     {
-        return new List<Thema>();
+        List<Thema> Themen = new List<Thema>();
+
+        using (SqliteConnection con = CreateConnection())
+        {
+            string getAllThemenAndProperties = "Select * from Thema";
+
+            SqliteCommand StatementUndCon = new SqliteCommand(getAllThemenAndProperties, con);
+
+            SqliteDataReader reader = StatementUndCon.ExecuteReader();
+
+            while (reader.Read())
+            {
+                
+            }
+        }
+
+        return Themen;
         //Thema wird geholt sammt fragen und antworten
     }
 
