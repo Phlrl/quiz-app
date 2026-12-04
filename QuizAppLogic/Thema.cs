@@ -1,3 +1,5 @@
+using System.Diagnostics.Contracts;
+
 namespace QuizAppLogic
 {
     public class Thema
@@ -6,9 +8,9 @@ namespace QuizAppLogic
         public string? Themaname {get; set;}
         public List<Frage> Fragenliste {get; set;}
 
-        public Thema(Int64 ID, string namethema, List<Frage> fragen)
+
+        public Thema(string namethema, List<Frage> fragen)
         {
-            this.ID = ID;
             Themaname = namethema;
             Fragenliste = fragen;
         }

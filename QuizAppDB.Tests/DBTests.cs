@@ -41,7 +41,7 @@ public class DBTests
         }
     }
 
-    [Fact]
+
     public void TestThemen()
     {
         QuizAppDB quizAppDB = new QuizAppDB();

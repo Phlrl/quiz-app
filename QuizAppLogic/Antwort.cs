@@ -2,9 +2,15 @@ namespace QuizAppLogic
 {
     public class Antwort
     {
-        public bool rightindicator {get ; private set;}
-        public bool wrongindicator {get ; private set;}
-        public string? contentanswer {get; private set;}
+        public Int64 ID {get; set;}
+        public bool rightindicator {get ; set;}
+        public bool wrongindicator {get ; set;}
+        public string? contentanswer {get; set;}
+ 
+        public Antwort()
+        {
+            
+        }
 
         public Antwort(bool richtig, bool falsch, string inhaltantwort)
         {

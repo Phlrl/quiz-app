@@ -49,19 +49,83 @@ public class QuizAppDB
                 Int64 id = reader.GetInt64(0);
                 string themaName = reader.GetString(1); 
 
-                Thema t = new Thema(id ,themaName, new List<Frage>());
+                Thema t = new Thema(themaName, new List<Frage>());
+                t.ID = id;
                 Themen.Add(t);
 
             }
         }
 
+        string selectThemenFragenUndAntworten = @"
+            SELECT 
+                f.ID,
+                f.Content,
+                a.ID,
+                a.Content,
+                a.Richtig 
+            FROM Frage f
+            JOIN Antwort a on f.ID = a.FrageID
+
+            where  f.ThemaID = ?";
+
+        List<Frage> fragen = new List<Frage>();
+
         foreach (var thema in Themen)
         {
-            //select * from fragen f join antwort a on fragen
+            using (SqliteCommand themadurchgehen = new SqliteCommand(selectThemenFragenUndAntworten, connection))
+            {
+                themadurchgehen.Parameters.AddWithValue("@Thema", thema.ID);
+
+                using var reader = themadurchgehen.ExecuteReader();
+
+                    Int64 lastQuestionID = 0;
+
+                    Frage currentQuestion = null;
+
+                    while (reader.Read())
+                    {   
+                        Int64 currentQuestionID = reader.GetInt64(0);
+                        
+                        if (lastQuestionID == currentQuestionID)
+                        {
+                                
+                            Antwort a = new Antwort();
+
+                            a.ID = reader.GetInt64(2);
+
+                            a.contentanswer = reader.GetString(3);
+
+                            a.rightindicator = reader.GetBoolean(4);
+
+                            currentQuestion.Antwortliste.Add(a);
+
+                        }
+
+                        else
+                        {
+                            
+                            currentQuestion = new Frage();
+
+                            Antwort a = new Antwort();
+
+                            a.ID = reader.GetInt64(2);
+
+                            a.contentanswer = reader.GetString(3);
+
+                            a.rightindicator = reader.GetBoolean(4);
+
+                            currentQuestion.Antwortliste.Add(a);
+
+                            currentQuestion.ID = reader.GetInt64(0);
+                            
+                            currentQuestion.content = reader.GetString(1);
+
+                            fragen.Add(currentQuestion);
+                        }
+                    }
+            }
         }
         return Themen;
-        //select alle frage die dem thema zugeordnet sind 
-        //Thema wird geholt sammt fragen und antworten
     }
 
     public void SaveErgebnis(Ergebnis ergebnis, Nutzer nutzer)
