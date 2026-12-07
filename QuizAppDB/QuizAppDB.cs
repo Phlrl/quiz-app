@@ -134,8 +134,61 @@ public class QuizAppDB
         return Themen;
     }
 
+    public Nutzer getNutzer(string nutzername)
+    {
+        using SqliteCommand selectNutzer = new SqliteCommand("select ID, Name from Nutzer where Name = @name limit 1", CreateConnection());
+        
+        selectNutzer.Parameters.AddWithValue("name", nutzername);
+
+        using var reader = selectNutzer.ExecuteReader();
+
+        if (!reader.Read()) //! wenn es jeine row gibt
+        {
+            return null;
+        }
+        return new Nutzer((int)reader.GetInt64(0), reader.GetString(1)); //neuer nutzer wenn es rows gibt mit der id und dem namen die gelesen werdn
+    }
+
+    public Nutzer saveNutzer(string nutzername)
+    {
+        Nutzer nutzerVorhanden = getNutzer(nutzername); 
+
+        if(nutzerVorhanden != null)
+        {
+            return nutzerVorhanden; 
+        }
+
+        //schaut ob nutzer existiert wenn nicht wird die variable nutzervorhanden returnt welche getnutzer zugewiesen wurde
+
+        using SqliteCommand nutzerSpeichern = new SqliteCommand("insert into Nutzer (Name) values (@name); select last_insert_rowid();", CreateConnection());
+        nutzerSpeichern.Parameters.AddWithValue("@name", nutzername);
+        Int64 newID = (Int64)nutzerSpeichern.ExecuteScalar()!; //liefert wegene dem ! niemals eine 0
+        
+        //führt insert und select aus und holt neue id. executescalar -> nur eine wert der returnt wird
+        
+        return new Nutzer((int)newID, nutzername);
+    }
+
     public void SaveErgebnis(Ergebnis ergebnis, Nutzer nutzer)
     {
         //speicher ergebnis welche in beziehung durch eine fk zu dem jewweiligen nutzer steht
+
+        if (ergebnis.thema == null)
+        {
+            throw new ArgumentException("es kann nix gespeichert werden weil das ergebnis kein thema hat");
+        }
+
+        string themaInErgebnisEinfügen = """ insert into Ergebnis (RichtigeFragen, FalscheFragen, NutzerID, ThemaID, Datum) values (@richtig, @falsch, @nutzerID, @themaID, @datum) """;
+
+        using SqliteCommand zuweisungDerWerte = new SqliteCommand(themaInErgebnisEinfügen, CreateConnection());
+        
+        zuweisungDerWerte.Parameters.AddWithValue("@richtig", ergebnis.AnzahlDerRichtigenAntworten);
+        zuweisungDerWerte.Parameters.AddWithValue("@falsch", ergebnis.AnzahlDerFalschenAntworten);
+        zuweisungDerWerte.Parameters.AddWithValue("@nutzerID", nutzer.NutzerID);
+        zuweisungDerWerte.Parameters.AddWithValue("@themaID", ergebnis.thema.ID);
+        zuweisungDerWerte.Parameters.AddWithValue("@datum", DateTime.Now.ToString("o"));
+
+        zuweisungDerWerte.ExecuteNonQuery();
+
     }
 }
