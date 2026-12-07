@@ -42,14 +42,18 @@ public class DBTests
     }
 
 
+    [Fact]
     public void TestThemen()
     {
         QuizAppDB quizAppDB = new QuizAppDB();
 
         List<Thema> themen = quizAppDB.GetThemen();
 
-        Assert.Equal(1, themen.Count);
+        Assert.Equal(2, themen.Count);
 
+        foreach (var thema in themen)
+        {
+            Assert.Equal(25, thema.Fragenliste.Count);
+        }
     }
 }
-

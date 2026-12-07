@@ -56,7 +56,7 @@ public class QuizAppDB
             }
         }
 
-        string selectThemenFragenUndAntworten = @"
+        string selectThemenFragenUndAntworten = """
             SELECT 
                 f.ID,
                 f.Content,
@@ -66,15 +66,18 @@ public class QuizAppDB
             FROM Frage f
             JOIN Antwort a on f.ID = a.FrageID
 
-            where  f.ThemaID = ?";
-
-        List<Frage> fragen = new List<Frage>();
+            where  f.ThemaID = @themaID
+            
+            order by f.ID, a.ID
+        """;
 
         foreach (var thema in Themen)
         {
+            List<Frage> fragen = new List<Frage>();
+            
             using (SqliteCommand themadurchgehen = new SqliteCommand(selectThemenFragenUndAntworten, connection))
             {
-                themadurchgehen.Parameters.AddWithValue("@Thema", thema.ID);
+                themadurchgehen.Parameters.AddWithValue("@themaID", thema.ID);
 
                 using var reader = themadurchgehen.ExecuteReader();
 
@@ -119,10 +122,13 @@ public class QuizAppDB
                             currentQuestion.ID = reader.GetInt64(0);
                             
                             currentQuestion.content = reader.GetString(1);
+                            
+                            lastQuestionID = currentQuestion.ID;
 
                             fragen.Add(currentQuestion);
                         }
                     }
+                thema.Fragenliste = fragen;
             }
         }
         return Themen;
@@ -131,15 +137,5 @@ public class QuizAppDB
     public void SaveErgebnis(Ergebnis ergebnis, Nutzer nutzer)
     {
         //speicher ergebnis welche in beziehung durch eine fk zu dem jewweiligen nutzer steht
-    }
-
-    public Nutzer GetNutzer(string nutzername)
-    {
-        return null;
-    }
-
-    public void SaveNutzer(string nutzername)
-    {
-        //speicher ntuzername in tabelle nutzer
     }
 }

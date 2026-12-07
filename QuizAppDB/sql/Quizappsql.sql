@@ -197,3 +197,193 @@ WHERE Thema.Themaname = 'General Knowledge'
         AND Antwort.Content = answers.Content
   );
 
+WITH questions(Content) AS (
+    VALUES
+        ('What is the chemical symbol for gold?'),
+        ('How many bones are in the adult human body?'),
+        ('What force keeps planets in orbit around the Sun?'),
+        ('What is the largest organ of the human body?'),
+        ('Which part of a plant absorbs most of its water?'),
+        ('What is the boiling point of water at sea level in Fahrenheit?'),
+        ('Which blood cells help the body fight infections?'),
+        ('What is the nearest galaxy to the Milky Way?'),
+        ('Which vitamin can the body produce when skin is exposed to sunlight?'),
+        ('What is the unit of electrical resistance?'),
+        ('Which layer of Earth lies between the crust and the core?'),
+        ('What is the most abundant element in the universe?'),
+        ('What is the pH of pure water at room temperature?'),
+        ('Which scientist proposed the theory of general relativity?'),
+        ('What is the process by which a solid changes directly into a gas?'),
+        ('Which planet is famous for its prominent rings?'),
+        ('What is the basic unit of life?'),
+        ('Which particle has a negative electric charge?'),
+        ('What is the name of the human body''s largest artery?'),
+        ('Which gas is released by plants during photosynthesis?')
+)
+INSERT INTO Frage (Content, ThemaID)
+SELECT questions.Content, Thema.ID
+FROM questions
+JOIN Thema ON Thema.Themaname = 'Science'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Frage
+    WHERE Frage.Content = questions.Content
+      AND Frage.ThemaID = Thema.ID
+);
+
+WITH answers(QuestionContent, Content, Richtig) AS (
+    VALUES
+        ('What is the chemical symbol for gold?', 'Au', 1),
+        ('What is the chemical symbol for gold?', 'Ag', 0),
+        ('What is the chemical symbol for gold?', 'Fe', 0),
+        ('What is the chemical symbol for gold?', 'Go', 0),
+        ('How many bones are in the adult human body?', '206', 1),
+        ('How many bones are in the adult human body?', '186', 0),
+        ('How many bones are in the adult human body?', '226', 0),
+        ('How many bones are in the adult human body?', '306', 0),
+        ('What force keeps planets in orbit around the Sun?', 'Gravity', 1),
+        ('What force keeps planets in orbit around the Sun?', 'Magnetism', 0),
+        ('What force keeps planets in orbit around the Sun?', 'Friction', 0),
+        ('What force keeps planets in orbit around the Sun?', 'Electricity', 0),
+        ('What is the largest organ of the human body?', 'Skin', 1),
+        ('What is the largest organ of the human body?', 'Liver', 0),
+        ('What is the largest organ of the human body?', 'Lungs', 0),
+        ('What is the largest organ of the human body?', 'Brain', 0),
+        ('Which part of a plant absorbs most of its water?', 'Roots', 1),
+        ('Which part of a plant absorbs most of its water?', 'Leaves', 0),
+        ('Which part of a plant absorbs most of its water?', 'Flowers', 0),
+        ('Which part of a plant absorbs most of its water?', 'Stem', 0),
+        ('What is the boiling point of water at sea level in Fahrenheit?', '212 degrees', 1),
+        ('What is the boiling point of water at sea level in Fahrenheit?', '180 degrees', 0),
+        ('What is the boiling point of water at sea level in Fahrenheit?', '100 degrees', 0),
+        ('What is the boiling point of water at sea level in Fahrenheit?', '32 degrees', 0),
+        ('Which blood cells help the body fight infections?', 'White blood cells', 1),
+        ('Which blood cells help the body fight infections?', 'Red blood cells', 0),
+        ('Which blood cells help the body fight infections?', 'Platelets', 0),
+        ('Which blood cells help the body fight infections?', 'None of these', 0),
+        ('What is the nearest galaxy to the Milky Way?', 'Andromeda Galaxy', 1),
+        ('What is the nearest galaxy to the Milky Way?', 'Whirlpool Galaxy', 0),
+        ('What is the nearest galaxy to the Milky Way?', 'Sombrero Galaxy', 0),
+        ('What is the nearest galaxy to the Milky Way?', 'Pinwheel Galaxy', 0),
+        ('Which vitamin can the body produce when skin is exposed to sunlight?', 'Vitamin D', 1),
+        ('Which vitamin can the body produce when skin is exposed to sunlight?', 'Vitamin A', 0),
+        ('Which vitamin can the body produce when skin is exposed to sunlight?', 'Vitamin C', 0),
+        ('Which vitamin can the body produce when skin is exposed to sunlight?', 'Vitamin K', 0),
+        ('What is the unit of electrical resistance?', 'Ohm', 1),
+        ('What is the unit of electrical resistance?', 'Watt', 0),
+        ('What is the unit of electrical resistance?', 'Volt', 0),
+        ('What is the unit of electrical resistance?', 'Ampere', 0),
+        ('Which layer of Earth lies between the crust and the core?', 'Mantle', 1),
+        ('Which layer of Earth lies between the crust and the core?', 'Atmosphere', 0),
+        ('Which layer of Earth lies between the crust and the core?', 'Lithosphere', 0),
+        ('Which layer of Earth lies between the crust and the core?', 'Hydrosphere', 0),
+        ('What is the most abundant element in the universe?', 'Hydrogen', 1),
+        ('What is the most abundant element in the universe?', 'Oxygen', 0),
+        ('What is the most abundant element in the universe?', 'Carbon', 0),
+        ('What is the most abundant element in the universe?', 'Helium', 0),
+        ('What is the pH of pure water at room temperature?', '7', 1),
+        ('What is the pH of pure water at room temperature?', '0', 0),
+        ('What is the pH of pure water at room temperature?', '5', 0),
+        ('What is the pH of pure water at room temperature?', '14', 0),
+        ('Which scientist proposed the theory of general relativity?', 'Albert Einstein', 1),
+        ('Which scientist proposed the theory of general relativity?', 'Isaac Newton', 0),
+        ('Which scientist proposed the theory of general relativity?', 'Marie Curie', 0),
+        ('Which scientist proposed the theory of general relativity?', 'Galileo Galilei', 0),
+        ('What is the process by which a solid changes directly into a gas?', 'Sublimation', 1),
+        ('What is the process by which a solid changes directly into a gas?', 'Condensation', 0),
+        ('What is the process by which a solid changes directly into a gas?', 'Melting', 0),
+        ('What is the process by which a solid changes directly into a gas?', 'Freezing', 0),
+        ('Which planet is famous for its prominent rings?', 'Saturn', 1),
+        ('Which planet is famous for its prominent rings?', 'Mars', 0),
+        ('Which planet is famous for its prominent rings?', 'Earth', 0),
+        ('Which planet is famous for its prominent rings?', 'Mercury', 0),
+        ('What is the basic unit of life?', 'Cell', 1),
+        ('What is the basic unit of life?', 'Atom', 0),
+        ('What is the basic unit of life?', 'Organ', 0),
+        ('What is the basic unit of life?', 'Tissue', 0),
+        ('Which particle has a negative electric charge?', 'Electron', 1),
+        ('Which particle has a negative electric charge?', 'Proton', 0),
+        ('Which particle has a negative electric charge?', 'Neutron', 0),
+        ('Which particle has a negative electric charge?', 'Photon', 0),
+        ('What is the name of the human body''s largest artery?', 'Aorta', 1),
+        ('What is the name of the human body''s largest artery?', 'Vena cava', 0),
+        ('What is the name of the human body''s largest artery?', 'Carotid artery', 0),
+        ('What is the name of the human body''s largest artery?', 'Pulmonary vein', 0),
+        ('Which gas is released by plants during photosynthesis?', 'Oxygen', 1),
+        ('Which gas is released by plants during photosynthesis?', 'Carbon dioxide', 0),
+        ('Which gas is released by plants during photosynthesis?', 'Nitrogen', 0),
+        ('Which gas is released by plants during photosynthesis?', 'Hydrogen', 0)
+)
+INSERT INTO Antwort (Content, Richtig, FrageID)
+SELECT answers.Content, answers.Richtig, Frage.ID
+FROM answers
+JOIN Frage ON Frage.Content = answers.QuestionContent
+JOIN Thema ON Thema.ID = Frage.ThemaID
+WHERE Thema.Themaname = 'Science'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM Antwort
+      WHERE Antwort.FrageID = Frage.ID
+        AND Antwort.Content = answers.Content
+  );
+
+INSERT INTO Thema (Themaname)
+SELECT 'Science'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Thema WHERE Themaname = 'Science'
+);
+
+WITH questions(Content) AS (
+    VALUES
+        ('What is the center of an atom called?'),
+        ('Which planet is closest to the Sun?'),
+        ('What process do plants use to make food from sunlight?'),
+        ('What is the hardest naturally occurring substance?'),
+        ('Which gas makes up most of Earth''s atmosphere?')
+)
+INSERT INTO Frage (Content, ThemaID)
+SELECT questions.Content, Thema.ID
+FROM questions
+JOIN Thema ON Thema.Themaname = 'Science'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Frage
+    WHERE Frage.Content = questions.Content
+      AND Frage.ThemaID = Thema.ID
+);
+
+WITH answers(QuestionContent, Content, Richtig) AS (
+    VALUES
+        ('What is the center of an atom called?', 'Nucleus', 1),
+        ('What is the center of an atom called?', 'Electron', 0),
+        ('What is the center of an atom called?', 'Proton', 0),
+        ('What is the center of an atom called?', 'Neutron', 0),
+        ('Which planet is closest to the Sun?', 'Mercury', 1),
+        ('Which planet is closest to the Sun?', 'Venus', 0),
+        ('Which planet is closest to the Sun?', 'Earth', 0),
+        ('Which planet is closest to the Sun?', 'Mars', 0),
+        ('What process do plants use to make food from sunlight?', 'Photosynthesis', 1),
+        ('What process do plants use to make food from sunlight?', 'Respiration', 0),
+        ('What process do plants use to make food from sunlight?', 'Fermentation', 0),
+        ('What process do plants use to make food from sunlight?', 'Digestion', 0),
+        ('What is the hardest naturally occurring substance?', 'Diamond', 1),
+        ('What is the hardest naturally occurring substance?', 'Quartz', 0),
+        ('What is the hardest naturally occurring substance?', 'Granite', 0),
+        ('What is the hardest naturally occurring substance?', 'Iron', 0),
+        ('Which gas makes up most of Earth''s atmosphere?', 'Nitrogen', 1),
+        ('Which gas makes up most of Earth''s atmosphere?', 'Oxygen', 0),
+        ('Which gas makes up most of Earth''s atmosphere?', 'Carbon dioxide', 0),
+        ('Which gas makes up most of Earth''s atmosphere?', 'Hydrogen', 0)
+)
+INSERT INTO Antwort (Content, Richtig, FrageID)
+SELECT answers.Content, answers.Richtig, Frage.ID
+FROM answers
+JOIN Frage ON Frage.Content = answers.QuestionContent
+JOIN Thema ON Thema.ID = Frage.ThemaID
+WHERE Thema.Themaname = 'Science'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM Antwort
+      WHERE Antwort.FrageID = Frage.ID
+        AND Antwort.Content = answers.Content
+  );
