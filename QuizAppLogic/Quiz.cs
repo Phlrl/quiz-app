@@ -17,18 +17,43 @@ namespace QuizAppLogic
             nutzer = user;
             ergebnis = result;
             Datum = date;
+            ergebnis.thema = topic; //-> save ergebnis
         }
 
-        public Frage naechsteFrage()
+        public int AnzahlFragen => thema.Fragenliste.Count; //return die insg fragen
+        public int AktuelleFrageNummer => fragenindex - 1; // frage als int von der letzen aus nächsteFrage
+        public bool IstFertig => fragenindex > AnzahlFragen; //wenn keine fragen vorhanden = true
+
+        public Frage? naechsteFrage()
         {
-            if(fragenindex > thema.Fragenliste.Count) 
+            if (IstFertig)
             {
                 return null;
             }
-            
+
             Frage aktuellefrage = thema.Fragenliste[fragenindex - 1];
-            fragenindex ++;
+            fragenindex++;
             return aktuellefrage;
+        }
+
+        public bool beantworten(Antwort gewaehlteAntwort)
+        {
+            if (gewaehlteAntwort.rightindicator)
+            {
+                ergebnis.AnzahlDerRichtigenAntworten++;
+            }
+            else
+            {
+                ergebnis.AnzahlDerFalschenAntworten++;
+            }
+            return gewaehlteAntwort.rightindicator;
+        }
+
+    
+        public static Antwort? RichtigeAntwort(Frage frage) 
+        {
+            //richtige antwrot anzeigen
+            return frage.Antwortliste.FirstOrDefault(a => a.rightindicator);
         }
     }
 }

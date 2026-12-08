@@ -10,16 +10,26 @@ public class QuizAppDB
 {
 
     private SqliteConnection connection = null;
+    private readonly string dbFilePath;
     
+    public QuizAppDB(string dbFilePath = null)
+    {
+        if (dbFilePath == null)
+        {
+            string ordnerMitDB = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QuizApp");
+            Directory.CreateDirectory(ordnerMitDB);
+            dbFilePath = Path.Combine(ordnerMitDB, "quiz-app.db");
+        }
+        this.dbFilePath = dbFilePath;
+    }
+
     public SqliteConnection CreateConnection()
     {
         if(connection == null)
         {
-            string dbFilePath = "C:\\Users\\phili\\source\\repos\\quiz-app\\QuizAppDB\\sql\\quiz-app.db"; //vorablösung für Database erzeugung und connetion 
-            SqliteConnection ConnectionToQuizDB = new SqliteConnection("Data Source="+ dbFilePath);
-            connection = ConnectionToQuizDB;
-            ConnectionToQuizDB.Open();
-            OpenConnectionToQuizDB(connection);
+            connection = new SqliteConnection("Data Source=" + dbFilePath); 
+            connection.Open();
+            OpenConnectionToQuizDB(connection); //Tabelle wird modeliert
         }
         return connection;
     }
